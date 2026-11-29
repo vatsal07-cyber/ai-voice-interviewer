@@ -210,7 +210,7 @@ export default function LiveInterview() {
   const isActiveState = uiState !== "connecting" && uiState !== "ended";
 
   return (
-    <PageWrapper className="container mx-auto max-w-4xl flex flex-col" style={{ height: 'calc(100vh - 3.5rem)', paddingBottom: '1rem' }}>
+    <PageWrapper className="container mx-auto max-w-4xl flex flex-col h-[calc(100vh-3.5rem)] pb-4">
 
       {/* Sticky Header */}
       <Card className="glass-card mb-6 flex-shrink-0 z-10 sticky top-0">
