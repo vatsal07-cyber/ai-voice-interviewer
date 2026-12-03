@@ -32,12 +32,37 @@ function AuthForm({ mode }: Props) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState("");
 
   const nav = useNavigate();
   const isSignup = mode === "signup";
+
+const passwordScore = [
+  password.length >= 8,
+  /[A-Z]/.test(password),
+  /[a-z]/.test(password),
+  /[0-9]/.test(password),
+  /[^A-Za-z0-9]/.test(password),
+].filter(Boolean).length;
+
+const passwordStrength =
+  password.length === 0
+    ? ""
+    : password.length < 8 || passwordScore <= 2
+      ? "Weak"
+      : passwordScore <= 4
+        ? "Medium"
+        : "Strong";
+
+const strengthColor =
+  passwordStrength === "Strong"
+    ? "bg-green-500"
+    : passwordStrength === "Medium"
+      ? "bg-yellow-500"
+      : "bg-red-500";
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -53,10 +78,25 @@ function AuthForm({ mode }: Props) {
       return;
     }
 
-    if (password.length < 6) {
-      setErr("Password must be at least 6 characters.");
-      return;
-    }
+    if (isSignup && name.trim().length < 2) {
+  setErr("Please enter your full name.");
+  return;
+}
+
+if (isSignup && password.length < 8) {
+  setErr("Please choose a password with at least 8 characters.");
+  return;
+}
+
+if (!isSignup && password.length < 6) {
+  setErr("Password must be at least 6 characters.");
+  return;
+}
+
+if (isSignup && password !== confirmPassword) {
+  setErr("Passwords do not match.");
+  return;
+}
 
     setLoading(true);
 
@@ -308,7 +348,7 @@ function AuthForm({ mode }: Props) {
                       type={showPassword ? "text" : "password"}
                       placeholder={
                         isSignup
-                          ? "At least 6 characters"
+                          ? "At least 8 characters"
                           : "Enter your password"
                       }
                       autoComplete={
@@ -345,6 +385,134 @@ function AuthForm({ mode }: Props) {
                     </button>
                   </div>
                 </div>
+
+{isSignup && (
+  <>
+    {/* Password strength indicator */}
+    {password.length > 0 && (
+      <div className="space-y-3">
+        <div className="flex gap-1.5">
+          {[1, 2, 3, 4, 5].map((level) => (
+            <div
+              key={level}
+              className={`h-1.5 flex-1 rounded-full transition-all ${
+                passwordScore >= level
+                  ? strengthColor
+                  : "bg-white/10"
+              }`}
+            />
+          ))}
+        </div>
+
+        <p className="text-xs text-zinc-400" aria-live="polite">
+          Password strength:{" "}
+          <span
+            className={`font-semibold ${
+              passwordStrength === "Strong"
+                ? "text-green-400"
+                : passwordStrength === "Medium"
+                  ? "text-yellow-400"
+                  : "text-red-400"
+            }`}
+          >
+            {passwordStrength}
+          </span>
+        </p>
+
+        <div className="grid grid-cols-2 gap-2">
+          {[
+            {
+              label: "8+ characters",
+              valid: password.length >= 8,
+            },
+            {
+              label: "Uppercase letter",
+              valid: /[A-Z]/.test(password),
+            },
+            {
+              label: "Lowercase letter",
+              valid: /[a-z]/.test(password),
+            },
+            {
+              label: "Number",
+              valid: /[0-9]/.test(password),
+            },
+            {
+              label: "Special character",
+              valid: /[^A-Za-z0-9]/.test(password),
+            },
+          ].map(({ label, valid }) => (
+            <div
+              key={label}
+              className={`flex items-center gap-1.5 text-xs ${
+                valid ? "text-green-400" : "text-zinc-500"
+              }`}
+            >
+              <CheckCircle2 size={13} />
+              {label}
+            </div>
+          ))}
+        </div>
+      </div>
+    )}
+
+    {/* Confirm password field */}
+    <div>
+      <label
+        htmlFor="confirmPassword"
+        className="mb-2 block text-sm font-medium text-zinc-300"
+      >
+        Confirm Password
+      </label>
+
+      <div className="relative">
+        <Lock
+          size={18}
+          className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500"
+        />
+
+        <input
+          id="confirmPassword"
+          type={showPassword ? "text" : "password"}
+          placeholder="Re-enter your password"
+          autoComplete="new-password"
+          value={confirmPassword}
+          required
+          disabled={loading}
+          onChange={(e) => {
+            setConfirmPassword(e.target.value);
+            setErr("");
+          }}
+          className={`${inputClass} ${
+            confirmPassword && password !== confirmPassword
+              ? "border-red-500/50"
+              : ""
+          }`}
+          aria-invalid={
+            confirmPassword.length > 0 &&
+            password !== confirmPassword
+          }
+        />
+      </div>
+
+      {confirmPassword.length > 0 && (
+        <p
+          aria-live="polite"
+          className={`mt-2 text-xs ${
+            password === confirmPassword
+              ? "text-green-400"
+              : "text-red-400"
+          }`}
+        >
+          {password === confirmPassword
+            ? "Passwords match."
+            : "Passwords do not match."}
+        </p>
+      )}
+    </div>
+  </>
+)}
+
 
                 <button
                   type="submit"
