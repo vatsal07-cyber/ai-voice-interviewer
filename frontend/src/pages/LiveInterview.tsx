@@ -199,13 +199,13 @@ export default function LiveInterview() {
   };
 
   const stateLabel: Record<UIState, string> = {
-    connecting: "Connecting...",
-    idle: "Ready",
-    listening: "Listening...",
-    thinking: "AI Thinking...",
-    speaking: "AI Speaking...",
-    ended: "Ended",
-  };
+  connecting: "Connecting to AI",
+  idle: "Ready to Listen",
+  listening: "Microphone Active",
+  thinking: "Processing Your Response",
+  speaking: "AI Interviewer Speaking",
+  ended: "Interview Completed",
+};
 
   const isActiveState = uiState !== "connecting" && uiState !== "ended";
 
@@ -214,7 +214,7 @@ export default function LiveInterview() {
 
       {/* Sticky Header */}
       <Card className="glass-card mb-6 flex-shrink-0 z-10 sticky top-0">
-        <div className="flex items-center justify-between p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 p-3 sm:p-4">
           <div className="flex items-center gap-4">
             <div className={`flex h-10 w-10 items-center justify-center rounded-full transition-all ${
               uiState === "listening"
@@ -296,7 +296,7 @@ export default function LiveInterview() {
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   className={`flex ${isAI ? "justify-start" : "justify-end"}`}
                 >
-                  <div className={`flex max-w-[80%] flex-col gap-1 ${isAI ? "items-start" : "items-end"}`}>
+                  <div className={`flex max-w-[92%] sm:max-w-[80%] flex-col gap-1 ${isAI ? "items-start" : "items-end"}`}>
                     <span className="text-xs font-semibold tracking-wider text-zinc-500 px-1 uppercase">
                       {isAI ? "Interviewer AI" : "You"}
                     </span>
@@ -335,11 +335,14 @@ export default function LiveInterview() {
                 <div className="relative flex items-center justify-center">
                   <span className="absolute inline-flex h-16 w-16 rounded-full bg-red-500/20 animate-ping" />
                   <button
-                    onClick={toggleRecording}
-                    className="relative z-10 flex h-16 w-16 items-center justify-center rounded-full bg-red-500 text-white shadow-2xl shadow-red-500/40 hover:bg-red-600 transition-colors"
-                  >
-                    <Mic size={26} />
-                  </button>
+                   type="button"
+                   aria-label="Stop recording and submit answer"
+                   title="Submit your answer"
+                   onClick={toggleRecording}
+                   className="relative z-10 flex h-16 w-16 items-center justify-center rounded-full bg-red-500 text-white shadow-2xl shadow-red-500/40 hover:bg-red-600 transition-colors"
+                   >
+                   <Mic size={26} />
+                   </button>
                 </div>
                 <span className="text-xs text-zinc-400 font-medium">Listening — click to send early</span>
               </div>
