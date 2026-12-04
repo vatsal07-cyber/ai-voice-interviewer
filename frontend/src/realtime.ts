@@ -53,9 +53,42 @@ export class AudioRecorder {
       if (onStop) {
         this._startVAD();
       }
-    } catch (err) {
-      throw new Error("Microphone access denied or not available.");
+     } catch (err) {
+  this.cancel();
+
+  if (err instanceof DOMException) {
+    switch (err.name) {
+      case "NotAllowedError":
+        throw new Error(
+          "Microphone permission denied. Allow microphone access in your browser settings."
+        );
+
+      case "NotFoundError":
+        throw new Error(
+          "No microphone detected. Please connect a microphone and try again."
+        );
+
+      case "NotReadableError":
+        throw new Error(
+          "Unable to access your microphone. Close other apps that may be using it."
+        );
+
+      case "NotSupportedError":
+        throw new Error(
+          "Audio recording is not supported in this browser. Try Google Chrome."
+        );
+
+      case "SecurityError":
+        throw new Error(
+          "Microphone access requires a secure connection."
+        );
     }
+  }
+
+  throw new Error(
+    "Unable to start microphone recording. Please check your device and browser permissions."
+  );
+}
   }
 
   private _getRMS(): number {

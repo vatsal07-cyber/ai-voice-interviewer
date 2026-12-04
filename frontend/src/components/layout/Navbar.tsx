@@ -1,3 +1,4 @@
+
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { Mic2, LogOut, History, Plus } from "lucide-react";
 
@@ -11,50 +12,91 @@ export function Navbar() {
   }
 
   const isLoggedIn = !!localStorage.getItem("token");
+
   if (!isLoggedIn) return null;
 
-  const isActive = (path: string) => location.pathname === path;
+  const isActive = (path: string) =>
+    location.pathname === path;
+
+  const navClass = (path: string) =>
+    `flex items-center gap-1.5 rounded-lg px-2 py-2 text-sm
+    font-medium transition-colors hover:bg-white/5 hover:text-white ${
+      isActive(path)
+        ? "bg-violet-500/10 text-violet-300"
+        : "text-zinc-400"
+    }`;
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-white/5 glass">
-      <div className="container mx-auto max-w-5xl flex h-14 items-center justify-between px-6">
-        <div className="flex items-center gap-6">
-          <Link to="/history" className="flex items-center gap-2 font-semibold text-zinc-100 transition-colors hover:text-white">
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary text-white">
-              <Mic2 size={16} />
-            </div>
-            <span>Interviewer AI</span>
-          </Link>
-          <nav className="flex items-center gap-4 text-sm font-medium">
-            <Link
-              to="/new"
-              className={`flex items-center gap-1.5 transition-colors hover:text-zinc-100 ${
-                isActive("/new") ? "text-zinc-100" : "text-zinc-400"
-              }`}
-            >
-              <Plus size={16} />
-              New Interview
-            </Link>
-            <Link
-              to="/history"
-              className={`flex items-center gap-1.5 transition-colors hover:text-zinc-100 ${
-                isActive("/history") ? "text-zinc-100" : "text-zinc-400"
-              }`}
-            >
-              <History size={16} />
-              History
-            </Link>
-          </nav>
-        </div>
-        <div className="flex items-center gap-4">
-          <button
-            onClick={logout}
-            className="flex items-center gap-2 text-sm font-medium text-zinc-400 transition-colors hover:text-zinc-100"
+    <header className="sticky top-0 z-50 w-full border-b border-white/10 bg-[#09090d]/95 backdrop-blur-xl">
+      <div className="container mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6">
+
+        {/* Brand */}
+        <Link
+          to="/history"
+          aria-label="AI Voice Interviewer home"
+          className="flex shrink-0 items-center gap-2 font-semibold text-white"
+        >
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-violet-500 to-blue-600 text-white">
+            <Mic2 size={17} />
+          </div>
+
+          <span className="hidden text-sm md:block">
+            AI Voice Interviewer
+          </span>
+        </Link>
+
+        {/* Navigation */}
+        <nav
+          aria-label="Main navigation"
+          className="flex items-center gap-1 sm:gap-3"
+        >
+          <Link
+            to="/new"
+            aria-label="New interview"
+            aria-current={isActive("/new") ? "page" : undefined}
+            title="New interview"
+            className={navClass("/new")}
           >
-            <LogOut size={16} />
+            <Plus size={18} />
+
+            <span className="hidden sm:inline">
+              New Interview
+            </span>
+
+            <span className="text-xs sm:hidden">
+              New
+            </span>
+          </Link>
+
+          <Link
+            to="/history"
+            aria-label="Interview history"
+            aria-current={isActive("/history") ? "page" : undefined}
+            title="Interview history"
+            className={navClass("/history")}
+          >
+            <History size={17} />
+
+            <span className="text-xs sm:text-sm">
+              History
+            </span>
+          </Link>
+        </nav>
+
+        {/* Sign out */}
+        <button
+          type="button"
+          onClick={logout}
+          aria-label="Sign out"
+          title="Sign out"
+          className="flex shrink-0 items-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-sm font-medium text-zinc-400 transition-colors hover:border-red-500/30 hover:bg-red-500/10 hover:text-red-400"
+        >
+          <LogOut size={16} />
+
+          <span className="hidden sm:inline">
             Sign out
-          </button>
-        </div>
+          </span>
+        </button>
       </div>
     </header>
   );

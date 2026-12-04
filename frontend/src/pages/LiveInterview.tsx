@@ -40,6 +40,7 @@ export default function LiveInterview() {
   const startListening = () => {
     if (cancelledRef.current || !recorderRef.current) return;
     if (isSendingRef.current) return;
+    setErr("");
     setUiState("listening");
     recorderRef.current.start((b64) => {
       // VAD auto-stopped — send audio
@@ -51,7 +52,14 @@ export default function LiveInterview() {
       isSendingRef.current = false;
     }).catch((e: any) => {
       console.error(e);
-      if (!cancelledRef.current) setUiState("idle");
+      if (!cancelledRef.current) {
+        setErr(
+         e instanceof Error
+          ? e.message
+          : "Unable to access your microphone."
+          );
+            setUiState("idle");
+           }
     });
   };
 
@@ -67,10 +75,50 @@ export default function LiveInterview() {
       wsRef.current = ws;
       recorderRef.current = new AudioRecorder();
 
+      const connectionTimeout = setTimeout(() => {
+        if (
+          ws.readyState === WebSocket.CONNECTING &&
+          !cancelledRef.current &&
+          wsRef.current === ws
+        ) {
+          onError("Connection timed out. Please try again.");
+          ws.close();
+        }
+      }, 30000);
+
       ws.onopen = () => {
+        clearTimeout(connectionTimeout);
+        if (cancelledRef.current || wsRef.current !== ws) return;
+        setErr("");
         // The backend immediately starts generating the AI's first greeting.
         // We set the UI to 'thinking' so the user knows the AI is preparing.
         if (!cancelledRef.current) setUiState("thinking");
+      };
+
+      ws.onerror = () => {
+        clearTimeout(connectionTimeout);
+        if (cancelledRef.current || wsRef.current !== ws) return;
+        setErr("Unable to communicate with the interview server.");
+      };
+
+      ws.onclose = () => {
+        clearTimeout(connectionTimeout);
+        if (cancelledRef.current || wsRef.current !== ws) return;
+
+        cancelledRef.current = true;
+        recorderRef.current?.cancel();
+
+        if (activeAudioRef.current) {
+          activeAudioRef.current.pause();
+          activeAudioRef.current.src = "";
+          activeAudioRef.current = null;
+        }
+
+        setErr(previous =>
+          previous || "Interview connection lost. Return to History."
+        );
+
+        setUiState("ended");
       };
 
       ws.onmessage = async (e) => {
@@ -265,7 +313,18 @@ export default function LiveInterview() {
         {err && (
           <div className="absolute top-4 left-4 right-4 z-20">
             <Card className="bg-red-500/10 border-red-500/20 backdrop-blur-md">
-              <div className="p-4 text-sm font-medium text-red-400">Error: {err}</div>
+              <div role="alert" className="p-4 text-sm font-medium text-red-400">
+                <p>{err}</p>
+                {uiState === "ended" && (
+                  <button
+                    type="button"
+                    onClick={() => nav("/history")}
+                    className="mt-3 rounded-lg border border-red-400/30 px-4 py-2 text-sm hover:bg-red-500/10"
+                  >
+                    Return to History
+                  </button>
+                )}
+              </div>
             </Card>
           </div>
         )}
