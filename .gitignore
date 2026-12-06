@@ -47,3 +47,6 @@ htmlcov/
 # Private keys
 *.pem
 *.key
+
+# Safe environment template
+!.env.example
