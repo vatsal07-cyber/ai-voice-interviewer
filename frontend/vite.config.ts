@@ -1,10 +1,10 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
-export default defineConfig(({ command }) => ({
+export default defineConfig(() => ({
   plugins: [react()],
-  // GitHub Pages serves from /<repo-name>/ subpath
-  base: command === "build" ? "/ai-voice-interviewer/" : "/",
+// Serve the application from the domain root on Vercel
+base: "/",
   server: {
     port: 5173,
     proxy: {

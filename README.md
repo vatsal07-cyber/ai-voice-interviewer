@@ -1,145 +1,276 @@
+
 # 🎙️ AI Voice Interviewer
 
-An open-source, full-stack AI platform that conducts realistic, voice-to-voice technical interviews. 
+An open-source, full-stack AI-powered interview platform that conducts realistic, voice-to-voice technical mock interviews and provides detailed performance feedback.
 
-By simply pasting a Job Description (JD), the platform dynamically extracts the required technical skills and conducts a strict, professional voice interview over WebSockets. Once the interview concludes, it generates a comprehensive, strictly-scored rubric evaluating the candidate's performance across multiple dimensions.
+Users can enter a Job Description (JD), select an interview difficulty level, configure the duration, and participate in an interactive voice interview. The platform dynamically generates role-specific questions, analyzes candidate responses, and produces a comprehensive performance report.
 
-![AI Voice Interviewer](https://img.shields.io/badge/Status-Active-success) ![License](https://img.shields.io/badge/License-MIT-blue)
+![React](https://img.shields.io/badge/React-18-61DAFB)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6)
+![Python](https://img.shields.io/badge/Python-3.11-3776AB)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.165.2-009688)
+![PostgreSQL](https://img.shields.io/badge/Database-PostgreSQL-4169E1)
+![License](https://img.shields.io/badge/License-MIT-blue)
 
 ## 🌐 Live Deployment
 
-- **Backend (API & WebSockets):** Deployed on [Render](https://render.com/) at `https://ai-voice-interviewer-9da9.onrender.com`
-- **Database:** Hosted on [Supabase](https://supabase.com/)
-- **Frontend:** Deployed on [GitHub Pages](https://pages.github.com/) at `https://yash-gupta-7.github.io/`
+- **Frontend:** [Launch AI Voice Interviewer](https://ai-voice-interviewer-roan.vercel.app)
+- **Backend:** [Render API](https://ai-voice-interviewer-idxi.onrender.com)
+- **API Documentation:** [Swagger UI](https://ai-voice-interviewer-idxi.onrender.com/docs)
+- **Backend Health:** [Health Check](https://ai-voice-interviewer-idxi.onrender.com/health)
 
-## ✨ Features
+> The backend uses Render's free hosting tier. Initial requests may experience a cold-start delay after inactivity. Production end-to-end verification is pending.
 
-- **Voice-to-Voice Realtime WebSockets:** Low-latency conversational architecture using WebRTC/Web Audio APIs and FastAPI WebSockets.
-- **Dynamic Skill Extraction:** Paste *any* Job Description or keyword list. The AI automatically parses it, titles the interview, and generates a custom interview loop based strictly on those requirements.
-- **Advanced Voice Activity Detection (VAD):** The React frontend automatically detects when you stop speaking to seamlessly hand the turn back to the AI.
-- **Comprehensive Grading & Rubrics:** Generates a highly detailed Markdown report scoring the candidate out of 10 on Articulation, Depth of Knowledge, Technical Expertise, and Problem Solving, plus an overall score out of 100.
-- **Unlimited Free Audio:** Uses Groq's insanely fast Whisper (Llama 3) for STT and Google's unlimited `gTTS` engine for TTS to bypass API rate limits.
+## ✨ Key Features
 
----
+- **AI-Powered Interviews:** Dynamically generates technical interview questions based on job descriptions and required skills.
+- **Real-Time Voice Interaction:** Conducts interactive voice interviews using WebSockets.
+- **Speech-to-Text:** Converts candidate audio into text using Groq Whisper.
+- **Text-to-Speech:** Converts AI-generated responses into audible questions using gTTS.
+- **Voice Activity Detection:** Automatically detects silence and manages conversational turns.
+- **Custom Interview Configuration:** Select difficulty, duration, job role, and transcript preferences.
+- **Adaptive Follow-Up Questions:** Generates contextual questions based on previous candidate responses.
+- **Performance Evaluation:** Provides detailed scores and feedback on technical knowledge, articulation, depth of knowledge, and problem-solving abilities.
+- **Interview History:** Stores previous interviews and performance reports.
+- **User Authentication:** Supports registration and login using JWT authentication and bcrypt password hashing.
+- **Responsive Interface:** Modern user interface designed for different screen sizes.
+- **Error Handling:** Includes API timeouts, microphone permission handling, and WebSocket connection error handling.
 
-## 🏗️ Tech Stack
+## 🎯 Project Objectives
+
+- Provide an interactive AI-powered mock interview experience.
+- Improve technical knowledge and communication skills.
+- Generate role-specific interview questions.
+- Enable real-time voice-based interaction.
+- Provide personalized performance feedback.
+- Help candidates prepare for real-world job interviews.
+
+## 🏗️ Technology Stack
 
 ### Frontend
-- **Framework:** React 18 + TypeScript + Vite
-- **Styling:** Tailwind CSS + Glassmorphism aesthetic
-- **Animations & Icons:** Framer Motion + Lucide React
-- **Audio:** Native Web Audio API + MediaRecorder
+
+| Technology | Purpose |
+|---|---|
+| React 18 | User interface |
+| TypeScript | Type-safe development |
+| Vite 8.4.1 | Build tooling |
+| React Router DOM 7.18.7 | Client-side navigation |
+| Tailwind CSS | Responsive styling |
+| Framer Motion | Animations |
+| Lucide React | Interface icons |
+| Web Audio API | Audio processing |
+| MediaRecorder API | Microphone recording |
+| WebSockets | Real-time communication |
 
 ### Backend
-- **Framework:** Python 3.13 + FastAPI + Uvicorn
-- **Database:** SQLAlchemy ORM (designed for PostgreSQL / Supabase)
-- **Authentication:** JWT (JSON Web Tokens) with Passlib bcrypt hashing
-- **AI/LLM:** Groq API (`llama-3.3-70b-versatile` & `whisper-large-v3-turbo`)
-- **TTS:** Google Text-to-Speech (`gTTS`)
 
----
+| Technology | Purpose |
+|---|---|
+| Python 3.11 | Backend programming |
+| FastAPI 0.165.2 | REST API framework |
+| Starlette 1.10.0 | ASGI web framework |
+| Uvicorn | ASGI server |
+| SQLAlchemy | Object-relational mapping |
+| Psycopg | PostgreSQL connectivity |
+| Pydantic | Data validation |
+| PyJWT 2.15.1 | JWT authentication |
+| Passlib and bcrypt | Password hashing |
+| HTTPX | External API communication |
+
+### Artificial Intelligence
+
+| Technology | Purpose |
+|---|---|
+| Groq Cloud | AI inference |
+| GPT-OSS 120B | Question generation and evaluation |
+| Whisper Large V3 Turbo | Speech-to-text |
+| Google Text-to-Speech (gTTS) | Voice generation |
+| Voice Activity Detection | Conversational turn detection |
+
+### Database and Deployment
+
+| Component | Platform |
+|---|---|
+| Frontend Hosting | Vercel |
+| Backend Hosting | Render |
+| Database | Supabase PostgreSQL |
+| AI Services | Groq Cloud |
+| Containerization | Docker |
+| Version Control | Git and GitHub |
+
+## 📐 System Architecture
+
+```mermaid
+flowchart TD
+    A[User Browser] --> B[React Frontend - Vercel]
+    B <-->|HTTPS REST API| C[FastAPI Backend - Render]
+    B <-->|Secure WebSockets| C
+    C <-->|SQLAlchemy and Psycopg| D[Supabase PostgreSQL]
+    C <-->|Question Generation and Evaluation| E[Groq GPT-OSS 120B]
+    C <-->|Speech-to-Text| F[Groq Whisper]
+    C <-->|Text-to-Speech| G[Google TTS]
+```
+
+## 🧠 How It Works
+
+### 1. Interview Initialization
+
+The candidate provides a job description and selects interview preferences.
+
+The AI analyzes the job description, extracts relevant technical skills, and generates an appropriate interview structure.
+
+### 2. Real-Time Connection
+
+The frontend establishes an authenticated WebSocket connection with the backend.
+
+The backend initializes the interview state machine and manages the conversational flow.
+
+### 3. Voice Interview Loop
+
+1. The AI generates an interview question.
+2. The question is converted into audio using gTTS.
+3. The candidate listens and responds through the microphone.
+4. Voice Activity Detection identifies when the candidate stops speaking.
+5. Recorded audio is transferred to the backend through WebSockets.
+6. Groq Whisper converts the audio into text.
+7. GPT-OSS 120B analyzes the response and generates the next question.
+8. The process repeats until the interview concludes.
+
+### 4. Performance Evaluation
+
+After completion, the backend analyzes the interview transcript and generates a structured report containing:
+
+- Technical knowledge assessment.
+- Communication and articulation feedback.
+- Depth of knowledge assessment.
+- Problem-solving evaluation.
+- Overall performance score.
+- Improvement recommendations.
+
+### 5. Interview History
+
+Interview information and reports are stored in PostgreSQL and can be accessed through the user's interview history.
+
+## 📁 Project Structure
+
+```text
+ai-voice-interviewer/
+├── backend/
+│   ├── app/
+│   │   ├── auth.py
+│   │   ├── audio_pipeline.py
+│   │   ├── config.py
+│   │   ├── db.py
+│   │   ├── llm.py
+│   │   ├── main.py
+│   │   ├── models.py
+│   │   ├── routes.py
+│   │   ├── schemas.py
+│   │   ├── state_engine.py
+│   │   └── ws.py
+│   ├── Dockerfile
+│   └── requirements.txt
+├── frontend/
+│   ├── src/
+│   │   ├── components/
+│   │   ├── pages/
+│   │   ├── api.ts
+│   │   ├── realtime.ts
+│   │   └── App.tsx
+│   ├── package.json
+│   ├── vite.config.ts
+│   └── vercel.json
+├── docs/
+│   └── backend-setup.md
+├── .env.example
+├── .gitignore
+├── docker-compose.yml
+└── README.md
+```
 
 ## 🚀 Getting Started
 
 ### 1. Prerequisites
-- Node.js (v18+)
-- Python (3.11+)
-- A [Groq API Key](https://console.groq.com/keys) (Free)
-- A PostgreSQL Database URL (e.g., [Supabase](https://supabase.com/))
-
-### 2. Environment Setup
-Create a `.env` file in the **root** of the project:
-```env
-DATABASE_URL="postgresql://postgres:password@db.supabase.co:5432/postgres"
-GROQ_API_KEY="gsk_your_groq_api_key_here"
-```
-
-### 3. Backend Setup
-Navigate to the `backend` directory, install dependencies, and run the server:
-```bash
-cd backend
-python -m venv .venv
-source .venv/bin/activate  # On Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-uvicorn app.main:app --reload
-```
-*The backend will run on `http://127.0.0.1:8000`*
-
-### 4. Frontend Setup
-Open a new terminal, navigate to the `frontend` directory, install dependencies, and start Vite:
-```bash
-cd frontend
-npm install
-npm run dev
-```
-*The frontend will run on `http://localhost:5173`*
-
----
-
-## 🐋 Docker Setup
-
-If you prefer to run the backend via Docker, a `docker-compose.yml` is provided at the root:
-
-```bash
-docker-compose up --build -d
-```
-*Make sure your `.env` file is present in the root directory before running Docker.*
-
----
-
-## 🧠 How it Works (Under the Hood)
-
-1. **Initialization:** The user pastes a JD. The backend LLM extracts skills (e.g. `["React", "Node.js", "System Design"]`) and generates a title.
-2. **WebSocket Connection:** The frontend connects to `/api/ws/interviews/{id}/control`. The backend state machine initializes to the `exploration` phase.
-3. **Turn-Based Loop:**
-   - **User speaks:** The frontend VAD detects silence and uploads the audio Blob as base64 to the WebSocket.
-   - **STT:** The backend decodes the audio and sends it to Groq Whisper for transcription.
-   - **State Engine:** The backend updates the interview state machine (managing time and conversational phase).
-   - **LLM Context:** The transcript, combined with strict system prompts enforcing the current phase, is sent to Llama 3 on Groq.
-   - **TTS:** The AI's text response is synthesized into an MP3 using `gTTS` and streamed back down the WebSocket.
-4. **Completion:** When time runs out or the user ends the session, the `generate_report` pipeline analyzes the full transcript, issues numeric scores, and formats a markdown rubric.
-
----
-
-## 🛡️ License
-
-This project is licensed under the MIT License.
-## Project Objectives
-
-- Provide an interactive AI-powered mock interview experience.
-- Improve candidates' communication and technical skills.
-- Generate role-specific interview questions.
-- Enable real-time voice-based interaction.
-- Provide personalized feedback and study recommendations.
-- Help candidates prepare for real-world job interviews.
-## macOS Setup Guide
-
-### Prerequisites
 
 - Git
-- Python 3
-- Node.js and npm
-- Visual Studio Code (optional)
+- Node.js 22.12+ or a compatible newer version
+- npm
+- Python 3.11
 - Groq API key
 - PostgreSQL database
+- A modern browser with microphone access
+- Visual Studio Code (optional)
 
-### Clone the Repository
+### 2. Clone the Repository
 
 ```bash
 git clone https://github.com/vatsal07-cyber/ai-voice-interviewer.git
 cd ai-voice-interviewer
 ```
 
-### Backend Dependency Setup
+### 3. Environment Configuration
+
+Copy the example environment file:
 
 ```bash
-cd backend
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
+cp .env.example .env
 ```
 
-### Frontend Setup
+Generate a secure application secret:
+
+```bash
+python3 -c "import secrets; print(secrets.token_hex(32))"
+```
+
+Configure the following environment variables in the root `.env` file:
+
+```env
+APP_SECRET=your-secure-random-secret
+
+DATABASE_URL=postgresql+psycopg://postgres.PROJECT_REF:ENCODED_PASSWORD@POOLER_HOST:5432/postgres?sslmode=require
+
+FRONTEND_ORIGIN=http://localhost:5173
+
+GROQ_API_KEY=your-groq-api-key
+
+MODEL=whisper-large-v3-turbo
+
+GROQ_LLM_MODEL=openai/gpt-oss-120b
+
+MAX_INTERVIEWS_PER_USER_PER_DAY=5
+
+GLOBAL_DAILY_SESSION_BUDGET=200
+```
+
+Obtain the database connection URI from Supabase and URL-encode special characters in the database password.
+
+Never commit actual credentials or the `.env` file.
+
+### 4. Backend Setup
+
+From the project root:
+
+```bash
+python3.11 -m venv backend/.venv
+source backend/.venv/bin/activate
+
+python -m pip install -r backend/requirements.txt
+python -m pip check
+
+cd backend
+
+python -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+Backend URL:
+
+http://127.0.0.1:8000
+
+API Documentation:
+
+http://127.0.0.1:8000/docs
+
+### 5. Frontend Setup
 
 Open a separate terminal from the project root:
 
@@ -149,16 +280,171 @@ npm install
 npm run dev
 ```
 
-### Environment Configuration
+Frontend URL:
 
-- Configure the required backend environment variables before starting the backend.
-- Use the local backend API URL during development.
-- Configure the production API URL through Vercel.
-- Never commit API keys or database credentials to GitHub.
+http://localhost:5173
 
-### Deployment Platforms
+### 6. Production Build
 
-- Frontend: Vercel
-- Backend: Render
-- Database: Supabase
-- AI Integration: Groq API
+```bash
+cd frontend
+npm run build
+npm run preview
+```
+
+Production preview URL:
+
+http://localhost:4173
+
+For additional backend instructions, refer to the [Backend Setup Guide](docs/backend-setup.md).
+
+## 🔌 REST API Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/health` | Backend health check |
+| POST | `/api/auth/signup` | User registration |
+| POST | `/api/auth/login` | User authentication |
+| GET | `/api/interviews` | Retrieve interview history |
+| POST | `/api/interviews` | Create an interview |
+| POST | `/api/interviews/{iid}/complete` | Complete an interview |
+| GET | `/api/interviews/{iid}/report` | Retrieve interview report |
+| DELETE | `/api/interviews/{iid}` | Delete an interview |
+
+### WebSocket Endpoint
+
+```text
+/api/ws/interviews/{id}/control
+```
+
+The WebSocket connection handles real-time audio transmission, AI responses, and interview state updates.
+
+## ☁️ Production Deployment
+
+### Backend — Render
+
+- Runtime: Docker
+- Root directory: `backend`
+- Dockerfile: `./Dockerfile`
+- Port: `8000`
+- Health check: `/health`
+- Environment variables configured privately on Render.
+
+### Frontend — Vercel
+
+- Framework: Vite
+- Root directory: `frontend`
+- Build command: `npm run build`
+- Output directory: `dist`
+- Base path: `/`
+- SPA routing configured through `vercel.json`.
+
+Frontend environment variable:
+
+```env
+VITE_API_URL=https://ai-voice-interviewer-idxi.onrender.com/api
+```
+
+### Cross-Origin Configuration
+
+The production backend is configured to allow requests from:
+
+```text
+https://ai-voice-interviewer-roan.vercel.app
+```
+
+Private database credentials, authentication secrets, and AI API keys remain on the backend.
+
+## 🔐 Security Improvements
+
+- JWT authentication using PyJWT.
+- Required application authentication secret.
+- Password hashing using bcrypt.
+- Environment-based credential management.
+- Git exclusion of sensitive environment files.
+- HTTPS and secure WebSocket endpoints in production.
+- Cross-Origin Resource Sharing configuration.
+- Daily interview usage limits.
+- Frontend and backend dependency security auditing.
+- Removal of vulnerable python-jose and ecdsa dependencies.
+- Upgraded React Router, Vite, FastAPI, and Starlette.
+
+## 🧪 Testing and Validation
+
+Post-upgrade local functional testing performed on December 7, 2026.
+
+| Test | Result |
+|---|---|
+| New account registration | Passed |
+| Existing account login | Passed |
+| Dashboard navigation | Passed |
+| Interview creation | Passed |
+| AI question generation | Passed |
+| AI voice playback | Passed |
+| Microphone recording | Passed |
+| Speech-to-text conversion | Passed |
+| AI follow-up questions | Passed |
+| Interview completion | Passed |
+| Performance report generation | Passed |
+| Interview history | Passed |
+| Logout | Passed |
+
+### Dependency Security Audit
+
+| Audit | Result |
+|---|---|
+| npm audit | 0 reported vulnerabilities |
+| pip-audit | 0 known vulnerabilities |
+| pip check | No broken requirements |
+| TypeScript compilation | Passed |
+| Production build | Passed |
+| Local production preview | Passed |
+| Render backend health check | Passed |
+| Production end-to-end testing | Pending |
+
+These results represent manual local testing and dependency audits at the time of verification. They do not guarantee complete application security.
+
+## ⚠️ Current Limitations
+
+- Render free-tier cold starts may delay initial requests.
+- AI services are subject to provider rate limits and availability.
+- Interview quality depends on microphone quality and network connectivity.
+- AI-generated evaluations may contain inaccuracies.
+- Automated testing and production load testing remain future improvements.
+
+## 🔮 Future Enhancements
+
+- Resume-based interview generation.
+- Multiple interview language support.
+- Advanced performance analytics.
+- Personalized learning recommendations.
+- Automated unit and integration tests.
+- Improved mobile experience.
+- Enhanced accessibility.
+- Advanced voice processing.
+- Production monitoring and performance optimization.
+
+
+## 👨‍💻 Developer
+
+**Vatsal Goel**
+
+B.Tech student passionate about full-stack development,
+artificial intelligence, and cloud technologies.
+
+### Contributions
+
+- Frontend design and development.
+- Backend and database integration.
+- AI service integration.
+- Authentication and security enhancements.
+- Dependency optimization.
+- Functional testing and debugging.
+- Cloud deployment and documentation.
+
+**GitHub:** https://github.com/vatsal07-cyber
+
+
+## 📄 License
+
+The original project is described as MIT-licensed. Refer to the upstream repository for its applicable license and copyright notices.
