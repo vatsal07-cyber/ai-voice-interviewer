@@ -5,7 +5,8 @@ import json
 import base64
 from datetime import datetime
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect, Query
-from jose import jwt, JWTError
+import jwt
+from jwt.exceptions import InvalidTokenError
 from .config import settings
 from .db import SessionLocal
 from .models import Interview, Message, User
@@ -31,9 +32,14 @@ async def control(
             await ws.close(code=4401, reason="Missing token")
             return
         try:
-            payload = jwt.decode(token, settings.app_secret, algorithms=[ALGO])
+            payload = jwt.decode(
+               token,
+               settings.app_secret,
+               algorithms=[ALGO],
+               options={"require": ["exp", "sub"]},
+               )
             user_id = payload.get("sub")
-        except JWTError:
+        except InvalidTokenError:
             await ws.close(code=4403, reason="Invalid token")
             return
 

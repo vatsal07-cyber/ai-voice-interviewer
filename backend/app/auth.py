@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta
 from fastapi import Depends, HTTPException, Request
-from jose import jwt, JWTError
+import jwt
+from jwt.exceptions import InvalidTokenError
 from passlib.context import CryptContext
 from sqlalchemy.orm import Session
 from .config import settings
@@ -29,8 +30,13 @@ def current_user(request: Request, db: Session = Depends(get_db)) -> User:
     if not token:
         raise HTTPException(401, "Missing token")
     try:
-        payload = jwt.decode(token, settings.app_secret, algorithms=[ALGO])
-    except JWTError:
+        payload = jwt.decode(
+    token,
+    settings.app_secret,
+    algorithms=[ALGO],
+    options={"require": ["exp", "sub"]},
+)
+    except InvalidTokenError:
         raise HTTPException(401, "Invalid token")
     user = db.query(User).filter(User.id == payload["sub"]).first()
     if not user:
